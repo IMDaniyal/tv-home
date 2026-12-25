@@ -5,126 +5,92 @@
 <meta name="viewport" content="width=1920, height=1080">
 <title>Living Room</title>
 <style>
-  :root{ --bg1:#0b0d14; --bg2:#141829; --fg:#f4f6fb; --muted:#8b93a7; --ring:#ffffff; }
+  /* Lean build: solid fills, no shadows, no blur, no scale. Transform-only focus. */
   *{ box-sizing:border-box; margin:0; padding:0; }
-  html,body{ width:1920px; height:1080px; overflow:hidden; background:var(--bg1);
-    color:var(--fg); font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
-  #bg{ position:fixed; inset:0; z-index:0;
-    background:
-      radial-gradient(1200px 700px at 78% -10%, #1d2b4d 0, transparent 60%),
-      radial-gradient(900px 600px at 10% 110%, #17203a 0, transparent 60%),
-      linear-gradient(160deg,var(--bg1),var(--bg2)); }
-  .wrap{ position:relative; z-index:1; padding:70px 90px; height:100%; display:flex; flex-direction:column; }
-  header{ display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:54px; }
-  #clock{ font-size:96px; font-weight:700; letter-spacing:-2px; line-height:.9;
-    text-shadow:0 4px 30px rgba(0,0,0,.4); }
-  #date{ font-size:30px; color:var(--muted); margin-top:14px; }
-  #hello{ font-size:34px; color:var(--muted); font-weight:500; text-align:right; }
-  h2{ font-size:26px; color:var(--muted); font-weight:600; letter-spacing:.5px;
-    text-transform:uppercase; margin:0 0 26px 4px; }
-  .grid{ display:grid; grid-template-columns:repeat(6,1fr); gap:34px; }
-  .row2{ margin-top:50px; }
-  .tile{ position:relative; height:200px; border-radius:26px; cursor:pointer;
-    display:flex; flex-direction:column; justify-content:space-between; padding:26px 28px;
-    color:#fff; overflow:hidden; outline:none; border:3px solid transparent;
-    transform:translate3d(0,0,0); will-change:transform;
-    transition:transform .14s ease, border-color .14s ease, box-shadow .14s ease; }
-  .tile .mono{ font-size:54px; font-weight:800; line-height:1; letter-spacing:-1px;
-    text-shadow:0 2px 14px rgba(0,0,0,.35); }
-  .tile .name{ font-size:28px; font-weight:600; }
-  .tile .num{ position:absolute; top:22px; right:26px; font-size:22px; font-weight:700; opacity:.55; }
-  .tile:focus{ transform:translate3d(0,0,0) scale(1.07); border-color:var(--ring);
-    box-shadow:0 18px 50px rgba(0,0,0,.55), 0 0 0 6px rgba(255,255,255,.08); z-index:5; }
-  footer{ margin-top:auto; padding-top:34px; color:var(--muted); font-size:22px;
-    display:flex; gap:40px; align-items:center; }
-  .hint b{ color:var(--fg); font-weight:700; }
+  html,body{ width:1920px; height:1080px; overflow:hidden; background:#0b0d14;
+    color:#f4f6fb; font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
+  .wrap{ padding:64px 84px; height:100%; }
+  header{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:48px; }
+  #clock{ font-size:92px; font-weight:700; line-height:1; }
+  #date{ font-size:28px; color:#8b93a7; margin-top:10px; }
+  #hello{ font-size:32px; color:#8b93a7; }
+  h2{ font-size:24px; color:#8b93a7; font-weight:600; text-transform:uppercase;
+    letter-spacing:.5px; margin:0 0 22px 2px; }
+  .grid{ display:grid; grid-template-columns:repeat(6,1fr); gap:30px; }
+  .row2{ margin-top:46px; }
+  .tile{ height:196px; border-radius:22px; cursor:pointer; color:#fff;
+    display:flex; flex-direction:column; justify-content:space-between; padding:24px 26px;
+    border:4px solid transparent; outline:none;
+    transform:translate3d(0,0,0); transition:transform .08s linear; }
+  .tile .mono{ font-size:50px; font-weight:800; line-height:1; }
+  .tile .name{ font-size:26px; font-weight:600; }
+  .tile .num{ align-self:flex-end; font-size:20px; font-weight:700; opacity:.6; margin-top:-8px; }
+  .tile:focus{ border-color:#fff; transform:translate3d(0,-8px,0); }
+  footer{ margin-top:52px; color:#8b93a7; font-size:20px; }
+  footer b{ color:#f4f6fb; }
 </style>
 </head>
 <body>
-<div id="bg"></div>
 <div class="wrap">
   <header>
-    <div>
-      <div id="clock">--:--</div>
-      <div id="date">&nbsp;</div>
-    </div>
+    <div><div id="clock">--:--</div><div id="date">&nbsp;</div></div>
     <div id="hello"></div>
   </header>
-
   <h2>Watch</h2>
   <div class="grid" id="rowA"></div>
-
   <h2 class="row2">More</h2>
   <div class="grid" id="rowB"></div>
-
-  <footer>
-    <div class="hint"><b>◀ ▲ ▼ ▶</b> move &nbsp;·&nbsp; <b>OK</b> open &nbsp;·&nbsp; <b>1–9</b> jump</div>
-  </footer>
+  <footer><b>◀ ▲ ▼ ▶</b> move &nbsp;·&nbsp; <b>OK</b> open &nbsp;·&nbsp; <b>1–9</b> jump</footer>
 </div>
-
 <script>
-  var ROW_A = [
-    {n:"Netflix",     m:"N",  c:["#e50914","#7a0309"], u:"https://www.netflix.com/"},
-    {n:"YouTube",     m:"▶",  c:["#ff2d2d","#b00000"], u:"https://www.youtube.com/tv"},
-    {n:"Disney+",     m:"D+", c:["#1a53ff","#0a1f8f"], u:"https://www.disneyplus.com/"},
-    {n:"Prime Video", m:"pv", c:["#00a8e1","#005c87"], u:"https://www.primevideo.com/"},
-    {n:"Max",         m:"M",  c:["#3a5bff","#0a1a8f"], u:"https://play.max.com/"},
-    {n:"Crunchyroll", m:"CR", c:["#f47521","#a8470a"], u:"https://www.crunchyroll.com/"}
+  var A=[
+    {n:"Netflix",m:"N",bg:"#e50914",u:"https://www.netflix.com/"},
+    {n:"YouTube",m:"\u25B6",bg:"#c40000",u:"https://www.youtube.com/tv"},
+    {n:"Disney+",m:"D+",bg:"#113ccf",u:"https://www.disneyplus.com/"},
+    {n:"Prime Video",m:"pv",bg:"#0a7fa8",u:"https://www.primevideo.com/"},
+    {n:"Max",m:"M",bg:"#1a2fbf",u:"https://play.max.com/"},
+    {n:"Crunchyroll",m:"CR",bg:"#d85f12",u:"https://www.crunchyroll.com/"}
   ];
-  var ROW_B = [
-    {n:"Stremio",  m:"S",  c:["#8a5aab","#4e2f6b"], u:"https://web.stremio.com/"},
-    {n:"Plex",     m:"PX", c:["#e5a00d","#8a5f00"], u:"https://app.plex.tv/desktop/"},
-    {n:"Twitch",   m:"Tw", c:["#9146ff","#531fb0"], u:"https://www.twitch.tv/"},
-    {n:"Spotify",  m:"♪",  c:["#1db954","#0d7a34"], u:"https://open.spotify.com/"},
-    {n:"Pluto TV", m:"PL", c:["#0b6bff","#063a8f"], u:"https://pluto.tv/"},
-    {n:"Browser",  m:"◎",  c:["#5b6478","#2d3340"], u:"https://www.google.com/"}
+  var B=[
+    {n:"Stremio",m:"S",bg:"#6b4489",u:"https://web.stremio.com/"},
+    {n:"Plex",m:"PX",bg:"#b57e0a",u:"https://app.plex.tv/desktop/"},
+    {n:"Twitch",m:"Tw",bg:"#7a35d6",u:"https://www.twitch.tv/"},
+    {n:"Spotify",m:"\u266A",bg:"#157f38",u:"https://open.spotify.com/"},
+    {n:"Pluto TV",m:"PL",bg:"#0a56cf",u:"https://pluto.tv/"},
+    {n:"Browser",m:"\u25CE",bg:"#3a4150",u:"https://www.google.com/"}
   ];
-
-  function build(id, arr, start){
-    var g = document.getElementById(id);
-    arr.forEach(function(a, i){
-      var d = document.createElement("div");
-      d.className = "tile"; d.tabIndex = 0;
-      d.style.background = "linear-gradient(150deg," + a.c[0] + "," + a.c[1] + ")";
-      d.dataset.url = a.u;
-      var num = (start + i) <= 9 ? '<div class="num">' + (start + i) + '</div>' : '';
-      d.innerHTML = num + '<div class="mono">' + a.m + '</div><div class="name">' + a.n + '</div>';
-      d.addEventListener("click", function(){ go(a.u); });
-      g.appendChild(d);
-    });
+  function go(u){ window.location.href=u; }
+  function build(id,arr,start){
+    var g=document.getElementById(id),h="";
+    for(var i=0;i<arr.length;i++){ var a=arr[i],nn=(start+i);
+      var num=nn<=9?'<div class="num">'+nn+'</div>':'';
+      h+='<div class="tile" tabindex="0" data-u="'+a.u+'" style="background:'+a.bg+'">'
+        +'<div class="mono">'+a.m+'</div>'+num+'<div class="name">'+a.n+'</div></div>'; }
+    g.innerHTML=h;
   }
-  function go(u){ try{ window.location.href = u; }catch(e){} }
-
-  build("rowA", ROW_A, 1);
-  build("rowB", ROW_B, 7);
-
-  var tiles = Array.prototype.slice.call(document.querySelectorAll(".tile"));
-  var COLS = 6;
-  var idx = 0;
-  function focus(i){ if(i<0||i>=tiles.length) return; idx=i; tiles[i].focus(); }
-  focus(0);
-
-  document.addEventListener("keydown", function(e){
-    var k = e.key;
-    if(k === "ArrowRight"){ focus(Math.min(idx+1, tiles.length-1)); e.preventDefault(); }
-    else if(k === "ArrowLeft"){ focus(Math.max(idx-1, 0)); e.preventDefault(); }
-    else if(k === "ArrowDown"){ focus(Math.min(idx+COLS, tiles.length-1)); e.preventDefault(); }
-    else if(k === "ArrowUp"){ focus(Math.max(idx-COLS, 0)); e.preventDefault(); }
-    else if(k === "Enter"){ var t=tiles[idx]; if(t) go(t.dataset.url); e.preventDefault(); }
-    else if(k >= "1" && k <= "9"){ var n=parseInt(k,10)-1; if(n<tiles.length) go(tiles[n].dataset.url); }
-  });
-
+  build("rowA",A,1); build("rowB",B,7);
+  var tiles=document.querySelectorAll(".tile"), COLS=6, idx=0;
+  function f(i){ if(i<0||i>=tiles.length)return; idx=i; tiles[i].focus(); }
+  f(0);
+  for(var i=0;i<tiles.length;i++) tiles[i].onclick=(function(t){return function(){go(t.getAttribute("data-u"));};})(tiles[i]);
+  document.onkeydown=function(e){
+    var k=e.keyCode;
+    if(k==39){f(Math.min(idx+1,tiles.length-1));} // right
+    else if(k==37){f(Math.max(idx-1,0));}         // left
+    else if(k==40){f(Math.min(idx+COLS,tiles.length-1));} // down
+    else if(k==38){f(Math.max(idx-COLS,0));}      // up
+    else if(k==13){go(tiles[idx].getAttribute("data-u"));} // ok
+    else if(k>=49&&k<=57){var n=k-49; if(n<tiles.length)go(tiles[n].getAttribute("data-u"));}
+    else return;
+    e.preventDefault();
+  };
   function tick(){
-    var now = new Date();
-    var h = now.getHours(), m = now.getMinutes();
-    document.getElementById("clock").textContent =
-      (h<10?"0":"")+h + ":" + (m<10?"0":"")+m;
-    document.getElementById("date").textContent =
-      now.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
-    var g = h<12 ? "Good morning" : h<18 ? "Good afternoon" : "Good evening";
-    document.getElementById("hello").textContent = g;
+    var d=new Date(),h=d.getHours(),m=d.getMinutes();
+    document.getElementById("clock").textContent=(h<10?"0":"")+h+":"+(m<10?"0":"")+m;
+    document.getElementById("date").textContent=d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
+    document.getElementById("hello").textContent=h<12?"Good morning":h<18?"Good afternoon":"Good evening";
   }
-  tick(); setInterval(tick, 15000);
+  tick(); setInterval(tick,20000);
 </script>
 </body>
 </html>
